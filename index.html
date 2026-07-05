@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Miloni Thakkar — AI Engineer &amp; Systems Builder</title>
+<meta name="description" content="Portfolio of Miloni Thakkar — B.Tech CSE, IIT Gandhinagar. Hardware meets intelligence: FPGA silicon, ML pipelines, databases, and cybersecurity systems, including TrustGate — an Intel Embedded Challenge finalist project." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-theme="dark">
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <a href="#top" class="nav-logo">MT<span class="nav-logo-dot">.</span></a>
+  <nav class="nav-links" id="navLinks">
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#achievements">Achievements</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme">
+      <span class="theme-toggle-track">
+        <span class="theme-toggle-thumb"></span>
+      </span>
+    </button>
+    <button class="nav-burger" id="navBurger" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<!-- ============ SCROLL RAIL ============ -->
+<aside class="rail" id="rail">
+  <p class="rail-label">SCROLL TO<br>EXPLORE</p>
+  <ul id="railList"></ul>
+</aside>
+
+<main id="top">
+
+  <!-- ============ HERO / LAYERED IDENTITY ============ -->
+  <section class="hero-wrapper" id="hero">
+    <div class="hero-stage">
+
+      <div class="hero-copy">
+        <p class="eyebrow">B.Tech CSE · IIT Gandhinagar</p>
+        <h1>MILONI<br>THAKKAR</h1>
+        <p class="hero-tag">Hardware meets intelligence. From FPGA silicon to ML pipelines — I build systems that think.</p>
+        <div class="hero-cta">
+          <a href="#projects" class="btn btn-primary">See my work →</a>
+          <a href="mailto:milonithakkar03@gmail.com" class="btn btn-outline">Get in touch</a>
+        </div>
+        <div class="hero-stats" id="heroStats"></div>
+      </div>
+
+      <div class="hero-visual">
+        <img src="assets/images/hero-portrait.jpg" alt="Illustrated portrait of Miloni Thakkar with layered identity slices representing AI, software engineering, systems, cybersecurity, databases, embedded hardware, and MLOps" class="hero-img" />
+        <div class="hero-layers" id="heroLayers"></div>
+      </div>
+
+    </div>
+    <p class="hero-tagline">MANY LAYERS. ONE PURPOSE.<br><span>BUILDING INTELLIGENT SYSTEMS THAT MATTER.</span></p>
+  </section>
+
+  <!-- ============ LAYER CHIPS (quick summary strip) ============ -->
+  <section class="layer-strip" id="layerStrip"></section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="section about" id="about">
+    <div class="section-head">
+      <p class="eyebrow">About</p>
+      <h2>Who<br>I am.</h2>
+    </div>
+    <p class="about-lead">
+      Junior undergrad in Computer Science at <strong>IIT Gandhinagar</strong> (CPI 8.65), building across the full
+      hardware-software stack. I've implemented FPGAs, co-designed BiLSTMs for intrusion detection, shipped Docker
+      containers, and optimized graph algorithms — often in the same week.
+    </p>
+    <p class="about-lead">
+      Selected for the <strong>Intel Embedded Challenge China Cup 2026</strong> with my project <strong>TrustGate</strong>,
+      and cited for academic excellence at IIT Gandhinagar. Before college, I ranked in the top 1% among 1.5 million+
+      JEE candidates nationwide.
+    </p>
+  </section>
+
+  <!-- ============ TRUSTGATE FEATURE ============ -->
+  <section class="section trustgate" id="trustgate">
+    <div class="trustgate-bg" aria-hidden="true"></div>
+    <div class="section-head">
+      <p class="eyebrow">flagship project · Intel Embedded Systems Design Challenge 2026</p>
+      <h2>TrustGate — Real-Time Cyber-Physical Attack Detection</h2>
+      <p class="section-sub">Selected to represent IIT Gandhinagar at the Intel Embedded Challenge <strong>China Cup 2026</strong> (AI &amp; Applications track), competing July 2026.</p>
+    </div>
+
+    <div class="trustgate-stats">
+      <div class="stat"><span class="stat-num">0.96</span><span class="stat-label">AUC · <br>+0.22 over baseline</span></div>
+      <div class="stat"><span class="stat-num">2.97%</span><span class="stat-label">False alarm rate<br>beats 3 baselines</span></div>
+      <div class="stat"><span class="stat-num">2.2MB</span><span class="stat-label">Quantized model size</span></div>
+      <div class="stat"><span class="stat-num">&lt;2ms</span><span class="stat-label">On-device inference<br>latency</span></div>
+    </div>
+
+    <div class="trustgate-layers">
+      <div class="tg-layer">
+        <span class="tg-tag">Model</span>
+        <h4>Dual-stream BiLSTM with cross-modal attention</h4>
+        <p>Co-designed a dual-stream BiLSTM fusing 90 network + physical sensor features, lifting intrusion-detection accuracy to 0.96 AUC — a +0.22 jump over a single-stream baseline.</p>
+      </div>
+      <div class="tg-layer">
+        <span class="tg-tag">Robustness</span>
+        <h4>Beats Isolation Forest, One-Class SVM &amp; Autoencoder</h4>
+        <p>Cut the false alarm rate to 2.97% by benchmarking CPU vs. NPU inference paths on-device against three classical anomaly-detection baselines.</p>
+      </div>
+      <div class="tg-layer">
+        <span class="tg-tag">Deployment</span>
+        <h4>Sub-2ms inference on embedded hardware</h4>
+        <p>Quantized and deployed via OpenVINO FP16, cutting model size to 2.2MB and enabling real-time edge security monitoring on-device.</p>
+      </div>
+    </div>
+
+    <div class="trustgate-cta">
+      <a href="https://github.com/milonithakkar" target="_blank" rel="noopener" class="btn btn-primary">View on GitHub ↗</a>
+    </div>
+  </section>
+
+  <!-- ============ OTHER PROJECTS ============ -->
+  <section class="section projects" id="projects">
+    <div class="section-head">
+      <p class="eyebrow">Work</p>
+      <h2>Projects.</h2>
+      <a href="https://github.com/milonithakkar" target="_blank" rel="noopener" class="section-link">All on GitHub →</a>
+    </div>
+
+    <div class="project-grid" id="projectGrid"></div>
+  </section>
+
+  <!-- ============ SKILLS ============ -->
+  <section class="section skills" id="skills">
+    <div class="section-head">
+      <p class="eyebrow">Stack</p>
+      <h2>Skills.</h2>
+    </div>
+    <div class="chip-die" id="chipDie"></div>
+  </section>
+
+  <!-- ============ ACHIEVEMENTS + POR ============ -->
+  <section class="section extras" id="achievements">
+    <div class="extras-grid">
+      <div>
+        <div class="section-head small">
+          <p class="eyebrow">achievements</p>
+          <h2>Milestones</h2>
+        </div>
+        <ul class="ach-list" id="achList"></ul>
+      </div>
+      <div>
+        <div class="section-head small">
+          <p class="eyebrow">beyond the lab</p>
+          <h2>Positions &amp; Education</h2>
+        </div>
+        <ul class="timeline" id="porList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="section contact" id="contact">
+    <div class="contact-inner">
+      <p class="eyebrow">Contact</p>
+      <h2>Let's<br><span class="accent-lavender">connect.</span></h2>
+      <p class="contact-sub">Open to internships, research collaborations, and interesting problems. Reach out.</p>
+      <div class="contact-links" id="contactLinks"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>© 2026 Miloni Thakkar</p>
+</footer>
+
+<button id="scrollTop" class="scroll-top" aria-label="Scroll to top">↑</button>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
