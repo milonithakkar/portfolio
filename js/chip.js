@@ -194,9 +194,15 @@ export class Observatory {
   hasDrawnPixels() {
     if (this.contextLost) return false;
     const gl = this.renderer.getContext();
-    if (!gl || gl.isContextLost || gl.isContextLost()) return false;
+    if (!gl) return false;
+    // isContextLost is a METHOD, not a flag. Testing the function reference
+    // itself is always truthy and would wrongly report every healthy context
+    // as lost — which silently disabled the 3D scene on every device.
+    const lost = typeof gl.isContextLost === "function" ? gl.isContextLost() : false;
+    if (lost) return false;
 
-    // Force a fresh frame so the drawing buffer is valid.
+    // Force a fresh frame so the drawing buffer is valid. readPixels below
+    // runs in this same task, before the browser composites and clears it.
     this.visible = true;
     this._frame();
 

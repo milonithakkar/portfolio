@@ -142,17 +142,31 @@ function initObservatory() {
 function verifySceneDrew() {
   setTimeout(() => {
     if (!obs) return;
-    let drew = false;
+
+    // Tear the 3D scene down only on definite failure. An inconclusive pixel
+    // probe must never disable a renderer that is otherwise healthy — losing
+    // a working scene is far worse than leaving a rare blank canvas.
+    if (obs.contextLost || !obs.healthy) {
+      fallBackToMap("WebGL context lost");
+      return;
+    }
+
+    let drew = null;
     try {
       drew = obs.hasDrawnPixels();
     } catch (err) {
       console.warn("Pixel probe failed.", err);
-      drew = false;
+      drew = null;
     }
-    if (!drew) {
-      fallBackToMap("nothing was drawn to the canvas");
-    } else {
-      setRenderMode("3d", obs.useComposer ? "webgl2 + bloom" : "webgl direct");
+
+    if (drew === false && (obs.frameErrors || 0) > 0) {
+      fallBackToMap("renderer drew nothing and reported errors");
+      return;
+    }
+
+    setRenderMode("3d", obs.useComposer ? "webgl2 + bloom" : "webgl direct");
+    if (drew === false) {
+      console.warn("Pixel probe inconclusive; keeping the 3D scene.");
     }
   }, 1200);
 }
