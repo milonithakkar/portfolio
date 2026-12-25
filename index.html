@@ -1,186 +1,194 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Miloni Thakkar — AI Engineer &amp; Systems Builder</title>
-<meta name="description" content="Portfolio of Miloni Thakkar — B.Tech CSE, IIT Gandhinagar. Hardware meets intelligence: FPGA silicon, ML pipelines, databases, and cybersecurity systems, including TrustGate — an Intel Embedded Challenge finalist project." />
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>" />
-<link rel="stylesheet" href="css/style.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miloni Thakkar — The Systems Observatory</title>
+  <meta name="description" content="Portfolio of Miloni Thakkar, Computer Science undergraduate at IIT Gandhinagar. An interactive 3D semiconductor die mapping systems, networking, AI infrastructure, retrieval, databases and security projects." />
+  <meta name="theme-color" content="#05070b" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Miloni Thakkar — The Systems Observatory" />
+  <meta property="og:description" content="I build systems that make information move, work and make sense. Explore the die: projects as an interconnected engineering universe." />
+  <meta property="og:url" content="https://milonithakkar.github.io/portfolio/" />
+  <meta property="og:image" content="assets/images/hero-portrait.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2305070b'/%3E%3Crect x='24' y='24' width='52' height='52' rx='9' fill='none' stroke='%232fd6c0' stroke-width='5'/%3E%3Crect x='41' y='41' width='18' height='18' rx='4' fill='%239080e0'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+  </script>
 </head>
-<body data-theme="dark">
+<body id="top">
 
-<!-- ============ NAV ============ -->
-<header class="nav" id="nav">
-  <a href="#top" class="nav-logo">MT<span class="nav-logo-dot">.</span></a>
-  <nav class="nav-links" id="navLinks">
-    <a href="#projects">Projects</a>
-    <a href="#skills">Skills</a>
-    <a href="#achievements">Achievements</a>
-    <a href="#contact">Contact</a>
-  </nav>
-  <div class="nav-actions">
-    <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme">
-      <span class="theme-toggle-track">
-        <span class="theme-toggle-thumb"></span>
-      </span>
-    </button>
-    <button class="nav-burger" id="navBurger" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+  <!-- ============ BOOT ============ -->
+  <div id="boot" aria-hidden="true">
+    <p class="boot-logo"><b>MT</b> · SYSTEMS OBSERVATORY</p>
+    <div class="boot-bar"><i></i></div>
+    <p class="boot-skip">Initialising die · click to skip</p>
   </div>
-</header>
 
-<!-- ============ SCROLL RAIL ============ -->
-<aside class="rail" id="rail">
-  <p class="rail-label">SCROLL TO<br>EXPLORE</p>
-  <ul id="railList"></ul>
-</aside>
+  <!-- ============ 3D SCENE ============ -->
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="scene-vignette" aria-hidden="true"></div>
 
-<main id="top">
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <a href="#top" class="nav-logo">MT<span>.</span> <small>SYSTEMS OBSERVATORY</small></a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <button class="linklike" id="navObsBtn" type="button">Observatory</button>
+      <a href="#projects">Projects</a>
+      <a href="#about">About</a>
+      <a href="#opensource">Open Source</a>
+      <a href="assets/resume-miloni-thakkar.pdf" target="_blank" rel="noopener">Resume</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-right">
+      <button class="palette-btn" id="paletteBtn" type="button" aria-label="Open command palette">
+        <span>⌘K</span><kbd>Search</kbd>
+      </button>
+      <button class="nav-burger" id="navBurger" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
 
-  <!-- ============ HERO / LAYERED IDENTITY ============ -->
-  <section class="hero-wrapper" id="hero">
-    <div class="hero-stage">
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="hero">
+      <div class="hero-inner">
+        <p class="eyebrow" id="heroEyebrow"></p>
+        <h1 id="heroHeadline"></h1>
+        <p class="hero-supporting" id="heroSupporting"></p>
+        <p class="hero-small" id="heroSmallLine"></p>
+        <div class="hero-cta" id="heroCtas"></div>
+      </div>
+      <div class="hero-stats" id="heroStats"></div>
+      <div class="scroll-hint" aria-hidden="true">Scroll</div>
+    </section>
 
-      <div class="hero-copy">
-        <p class="eyebrow">B.Tech CSE · IIT Gandhinagar</p>
-        <h1>MILONI<br>THAKKAR</h1>
-        <p class="hero-tag">Hardware meets intelligence. From FPGA silicon to ML pipelines — I build systems that think.</p>
-        <div class="hero-cta">
-          <a href="#projects" class="btn btn-primary">See my work →</a>
-          <a href="mailto:milonithakkar03@gmail.com" class="btn btn-outline">Get in touch</a>
+    <!-- ============ PROJECTS ============ -->
+    <section class="section" id="projects">
+      <div class="section-head reveal">
+        <p class="section-kicker">The die · 8 regions</p>
+        <h2>Projects are regions of one system.</h2>
+        <p class="lead">Each project below is a functional region on the observatory die — distinct in purpose, connected by the concepts they share. Open the observatory to explore them in 3D, or enter a region directly.</p>
+      </div>
+      <div class="project-grid" id="projectGrid"></div>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section class="section" id="about">
+      <div class="about-grid">
+        <div class="about-portrait reveal">
+          <img src="assets/images/hero-portrait.png" alt="Illustrated portrait of Miloni Thakkar" loading="lazy" />
         </div>
-        <div class="hero-stats" id="heroStats"></div>
+        <div class="about-body reveal">
+          <p class="section-kicker">About</p>
+          <h2 id="aboutHeading"></h2>
+          <div id="aboutBody"></div>
+          <ul class="interest-list" id="interestList"></ul>
+        </div>
       </div>
 
-      <div class="hero-visual">
-        <img src="assets/images/hero-portrait.jpg" alt="Illustrated portrait of Miloni Thakkar with layered identity slices representing AI, software engineering, systems, cybersecurity, databases, embedded hardware, and MLOps" class="hero-img" />
-        <div class="hero-layers" id="heroLayers"></div>
+      <div class="timeline">
+        <div class="section-head small reveal">
+          <p class="section-kicker">Trajectory</p>
+          <h2>Engineering timeline.</h2>
+        </div>
+        <ul class="timeline-list" id="timelineList"></ul>
       </div>
+    </section>
 
-    </div>
-    <p class="hero-tagline">MANY LAYERS. ONE PURPOSE.<br><span>BUILDING INTELLIGENT SYSTEMS THAT MATTER.</span></p>
-  </section>
-
-  <!-- ============ LAYER CHIPS (quick summary strip) ============ -->
-  <section class="layer-strip" id="layerStrip"></section>
-
-  <!-- ============ ABOUT ============ -->
-  <section class="section about" id="about">
-    <div class="section-head">
-      <p class="eyebrow">About</p>
-      <h2>Who<br>I am.</h2>
-    </div>
-    <p class="about-lead">
-      Junior undergrad in Computer Science at <strong>IIT Gandhinagar</strong> (CPI 8.65), building across the full
-      hardware-software stack. I've implemented FPGAs, co-designed BiLSTMs for intrusion detection, shipped Docker
-      containers, and optimized graph algorithms — often in the same week.
-    </p>
-    <p class="about-lead">
-      Selected for the <strong>Intel Embedded Challenge China Cup 2026</strong> with my project <strong>TrustGate</strong>,
-      and cited for academic excellence at IIT Gandhinagar. Before college, I ranked in the top 1% among 1.5 million+
-      JEE candidates nationwide.
-    </p>
-  </section>
-
-  <!-- ============ TRUSTGATE FEATURE ============ -->
-  <section class="section trustgate" id="trustgate">
-    <div class="trustgate-bg" aria-hidden="true"></div>
-    <div class="section-head">
-      <p class="eyebrow">flagship project · Intel Embedded Systems Design Challenge 2026</p>
-      <h2>TrustGate — Real-Time Cyber-Physical Attack Detection</h2>
-      <p class="section-sub">Selected to represent IIT Gandhinagar at the Intel Embedded Challenge <strong>China Cup 2026</strong> (AI &amp; Applications track), competing July 2026.</p>
-    </div>
-
-    <div class="trustgate-stats">
-      <div class="stat"><span class="stat-num">0.96</span><span class="stat-label">AUC · <br>+0.22 over baseline</span></div>
-      <div class="stat"><span class="stat-num">2.97%</span><span class="stat-label">False alarm rate<br>beats 3 baselines</span></div>
-      <div class="stat"><span class="stat-num">2.2MB</span><span class="stat-label">Quantized model size</span></div>
-      <div class="stat"><span class="stat-num">&lt;2ms</span><span class="stat-label">On-device inference<br>latency</span></div>
-    </div>
-
-    <div class="trustgate-layers">
-      <div class="tg-layer">
-        <span class="tg-tag">Model</span>
-        <h4>Dual-stream BiLSTM with cross-modal attention</h4>
-        <p>Co-designed a dual-stream BiLSTM fusing 90 network + physical sensor features, lifting intrusion-detection accuracy to 0.96 AUC — a +0.22 jump over a single-stream baseline.</p>
+    <!-- ============ OPEN SOURCE ============ -->
+    <section class="section" id="opensource">
+      <div class="section-head reveal">
+        <p class="section-kicker">Open source</p>
+        <h2>Contributions to shared tooling.</h2>
+        <p class="lead">Merged pull requests in OSSF's CVE Bin Tool and SQLFluff — parser edge cases, package-metadata correctness and PostgreSQL grammar. Verified against GitHub.</p>
       </div>
-      <div class="tg-layer">
-        <span class="tg-tag">Robustness</span>
-        <h4>Beats Isolation Forest, One-Class SVM &amp; Autoencoder</h4>
-        <p>Cut the false alarm rate to 2.97% by benchmarking CPU vs. NPU inference paths on-device against three classical anomaly-detection baselines.</p>
+      <ul class="oss-list" id="ossList"></ul>
+    </section>
+
+    <!-- ============ EDUCATION ============ -->
+    <section class="section" id="education">
+      <div class="section-head reveal">
+        <p class="section-kicker">Education & recognition</p>
+        <h2>Education.</h2>
       </div>
-      <div class="tg-layer">
-        <span class="tg-tag">Deployment</span>
-        <h4>Sub-2ms inference on embedded hardware</h4>
-        <p>Quantized and deployed via OpenVINO FP16, cutting model size to 2.2MB and enabling real-time edge security monitoring on-device.</p>
-      </div>
-    </div>
-
-    <div class="trustgate-cta">
-      <a href="https://github.com/milonithakkar" target="_blank" rel="noopener" class="btn btn-primary">View on GitHub ↗</a>
-    </div>
-  </section>
-
-  <!-- ============ OTHER PROJECTS ============ -->
-  <section class="section projects" id="projects">
-    <div class="section-head">
-      <p class="eyebrow">Work</p>
-      <h2>Projects.</h2>
-      <a href="https://github.com/milonithakkar" target="_blank" rel="noopener" class="section-link">All on GitHub →</a>
-    </div>
-
-    <div class="project-grid" id="projectGrid"></div>
-  </section>
-
-  <!-- ============ SKILLS ============ -->
-  <section class="section skills" id="skills">
-    <div class="section-head">
-      <p class="eyebrow">Stack</p>
-      <h2>Skills.</h2>
-    </div>
-    <div class="chip-die" id="chipDie"></div>
-  </section>
-
-  <!-- ============ ACHIEVEMENTS + POR ============ -->
-  <section class="section extras" id="achievements">
-    <div class="extras-grid">
-      <div>
-        <div class="section-head small">
-          <p class="eyebrow">achievements</p>
-          <h2>Milestones</h2>
+      <div class="edu-grid">
+        <div class="edu-card reveal">
+          <p class="eyebrow" id="eduGrad" style="margin-bottom:10px"></p>
+          <h3 id="eduDegree"></h3>
+          <span class="edu-meta" id="eduOrg"></span>
+          <p id="eduNote"></p>
         </div>
         <ul class="ach-list" id="achList"></ul>
       </div>
-      <div>
-        <div class="section-head small">
-          <p class="eyebrow">beyond the lab</p>
-          <h2>Positions &amp; Education</h2>
-        </div>
-        <ul class="timeline" id="porList"></ul>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="section contact" id="contact">
+      <p class="eyebrow reveal">Contact</p>
+      <h2 class="reveal">Let's build something meaningful.</h2>
+      <p class="contact-sub reveal">I'm always interested in connecting with people working on systems, infrastructure, AI and challenging engineering problems.</p>
+      <div class="contact-actions" id="contactActions"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year"></span> Miloni Thakkar</p>
+    <p>The Systems Observatory · Die 01</p>
+  </footer>
+
+  <button id="scrollTop" class="scroll-top" aria-label="Scroll to top">↑</button>
+
+  <!-- ============ OBSERVATORY OVERLAY ============ -->
+  <div id="observatory" aria-hidden="true" tabindex="-1" role="dialog" aria-label="The Systems Observatory">
+    <div id="labelsContainer"></div>
+
+    <header class="obs-top">
+      <button class="obs-back" id="obsBack" type="button">← Close</button>
+      <div class="obs-brand">The Systems Observatory <span>· Die 01 · Rev C</span></div>
+      <div class="obs-actions">
+        <button class="obs-btn" id="conceptToggle" type="button">Concepts</button>
+        <button class="obs-btn" id="mapToggle" type="button">2D map</button>
+        <button class="obs-btn" id="obsClose" type="button" aria-label="Close observatory">✕</button>
+      </div>
+    </header>
+
+    <aside class="obs-concepts" id="conceptPanel" aria-label="Concepts">
+      <div class="obs-concepts-head">
+        <p class="eyebrow" style="margin:0">Concepts</p>
+        <span class="concept-count">trace the die</span>
+      </div>
+      <div id="conceptList"></div>
+      <div id="conceptDetail"></div>
+    </aside>
+
+    <aside class="obs-project" id="projectPanel" aria-label="Project detail"></aside>
+
+    <div class="obs-map" id="mapFallback">
+      <svg id="fallbackSvg" viewBox="0 0 120 120" role="group" aria-label="2D map of the observatory die"></svg>
+      <p class="map-hint">Tap a region to enter · schematic, not to scale</p>
+      <button class="obs-btn" id="mapClose" type="button">Close map</button>
+    </div>
+
+    <p class="obs-hint">Drag to rotate · Click a region to enter · Esc to leave</p>
+  </div>
+
+  <!-- ============ COMMAND PALETTE ============ -->
+  <div id="palette" aria-hidden="true">
+    <div class="palette-box">
+      <input class="palette-input" id="paletteInput" type="text" placeholder="Search projects, concepts, actions…" aria-label="Search" />
+      <div class="pal-list" id="paletteList"></div>
+      <div class="palette-foot">
+        <span>↑↓ navigate · ↵ select</span>
+        <button class="pal-item" id="paletteClose" style="padding:0">Esc close</button>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- ============ CONTACT ============ -->
-  <section class="section contact" id="contact">
-    <div class="contact-inner">
-      <p class="eyebrow">Contact</p>
-      <h2>Let's<br><span class="accent-lavender">connect.</span></h2>
-      <p class="contact-sub">Open to internships, research collaborations, and interesting problems. Reach out.</p>
-      <div class="contact-links" id="contactLinks"></div>
-    </div>
-  </section>
-
-</main>
-
-<footer class="site-footer">
-  <p>© 2026 Miloni Thakkar</p>
-</footer>
-
-<button id="scrollTop" class="scroll-top" aria-label="Scroll to top">↑</button>
-
-<script src="js/data.js"></script>
-<script src="js/main.js"></script>
+  <script src="js/data.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
-
