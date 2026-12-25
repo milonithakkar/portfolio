@@ -5,6 +5,7 @@
 // ============================================================
 
 import { Observatory, REGION_LAYOUT } from "./chip.js";
+import { SITE, PROJECTS, CONCEPTS, TIMELINE, OPEN_SOURCE, EDUCATION, NAV } from "./data.js";
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -41,6 +42,7 @@ function boot() {
 function finishBoot(instant) {
   if (state.booted) return;
   state.booted = true;
+  window.__observatoryReady = true;
   const bootEl = $("#boot");
   bootEl.classList.add("done");
   setTimeout(() => bootEl.remove(), instant ? 0 : 700);
@@ -58,6 +60,36 @@ function finishBoot(instant) {
 // ------------------------------------------------------------
 // Observatory lifecycle
 // ------------------------------------------------------------
+function setRenderMode(mode, detail) {
+  window.__renderMode = mode;
+  window.__renderDetail = detail || "";
+  document.documentElement.setAttribute("data-render-mode", mode);
+  const badge = $("#renderBadge");
+  if (!badge) return;
+  if (mode === "2d-map") {
+    badge.hidden = false;
+    badge.innerHTML = '3D unavailable on this device — showing the interactive 2D map. ';
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "Open the map →";
+    b.addEventListener("click", () => { openObservatory(); openMap(); });
+    badge.appendChild(b);
+  } else {
+    badge.hidden = true;
+  }
+}
+
+function fallBackToMap(reason, err) {
+  if (err) console.warn("3D observatory unavailable, using 2D map —", reason, err);
+  else console.warn("3D observatory unavailable, using 2D map —", reason);
+  setRenderMode("2d-map", reason);
+  document.body.classList.add("no-webgl");
+  const canvas = $("#scene");
+  if (canvas) canvas.style.display = "none";
+  if (obs) { try { obs.stop(); } catch (_) {} }
+  obs = null;
+}
+
 function initObservatory() {
   const canvas = $("#scene");
   try {
@@ -70,12 +102,11 @@ function initObservatory() {
         $$(".obs-label").forEach((el) => el.classList.toggle("hover", el.dataset.region === id));
         $$(".obs-concept-project").forEach((el) => el.classList.toggle("hover", el.dataset.region === id));
       },
-      onRegionSelect: (id) => openProject(id)
+      onRegionSelect: (id) => openProject(id),
+      onFail: (err) => fallBackToMap("render loop failed", err)
     });
   } catch (err) {
-    console.warn("WebGL unavailable, using 2D map.", err);
-    document.body.classList.add("no-webgl");
-    obs = null;
+    fallBackToMap("WebGL unavailable", err);
   }
 
   buildFallbackMap();
@@ -84,17 +115,46 @@ function initObservatory() {
   wirePalette();
 
   if (obs) {
-    obs.start();
+    try {
+      obs.start();
+    } catch (err) {
+      fallBackToMap("renderer failed to start", err);
+    }
+  }
+
+  if (obs) {
     // pause rendering when the canvas is off-screen and the overlay is closed
     new IntersectionObserver(
       ([entry]) => { if (obs) obs.visible = entry.isIntersecting || state.overlay; },
       { threshold: 0 }
     ).observe($("#hero"));
-    window.addEventListener("resize", () => obs && obs.resize());
+    window.addEventListener("resize", () => { if (obs) obs.resize(); });
     boot();
+    verifySceneDrew();
   } else {
     finishBoot(true);
   }
+}
+
+// Some drivers report a healthy WebGL context but composite nothing to the
+// screen (blocked GPU, software rasteriser quirks, sandboxed iframes). Reading
+// back a few pixels is the only honest check that the die is actually visible.
+function verifySceneDrew() {
+  setTimeout(() => {
+    if (!obs) return;
+    let drew = false;
+    try {
+      drew = obs.hasDrawnPixels();
+    } catch (err) {
+      console.warn("Pixel probe failed.", err);
+      drew = false;
+    }
+    if (!drew) {
+      fallBackToMap("nothing was drawn to the canvas");
+    } else {
+      setRenderMode("3d", obs.useComposer ? "webgl2 + bloom" : "webgl direct");
+    }
+  }, 1200);
 }
 
 function openObservatory() {
@@ -295,6 +355,96 @@ function renderConceptPanel(id) {
 // ------------------------------------------------------------
 // Fallback / mobile 2D map (SVG floor plan)
 // ------------------------------------------------------------
+// ------------------------------------------------------------
+// Static schematic die for the hero. Rendered as SVG so it is visible
+// immediately, survives missing/blocked JavaScript, and stands in for
+// the WebGL scene on devices that cannot render it.
+function buildHeroDie() {
+  const svg = $("#heroDieSvg");
+  if (!svg) return;
+  const SCALE = 11.6;              // die units -> svg units
+  const C = 100;                   // centre of the 200x200 viewBox
+  const toXY = (x, z) => [C + x * SCALE, C + z * SCALE];
+
+  let out = "";
+
+  // substrate package
+  out += `<rect class="die-substrate" x="22" y="22" width="156" height="156" rx="6"/>`;
+  out += `<rect class="die-substrate" x="30" y="30" width="140" height="140" rx="4"/>`;
+
+  // internal routing grid
+  let grid = "";
+  for (let i = 1; i < 8; i++) {
+    const p = 30 + (140 / 8) * i;
+    grid += `<line class="die-grid" x1="${p}" y1="30" x2="${p}" y2="170"/>`;
+    grid += `<line class="die-grid" x1="30" y1="${p}" x2="170" y2="${p}"/>`;
+  }
+  out += grid;
+
+  // bond pads around the rim
+  let pads = "";
+  for (let i = 0; i < 12; i++) {
+    const p = 34 + (132 / 11) * i;
+    pads += `<rect x="${p - 1.4}" y="23.2" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"/>`;
+    pads += `<rect x="${p - 1.4}" y="172.4" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"/>`;
+    pads += `<rect x="23.2" y="${p - 1.4}" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"/>`;
+    pads += `<rect x="172.4" y="${p - 1.4}" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"/>`;
+  }
+  out += pads;
+
+  // traces between regions (ring + spokes from the centre region)
+  const ids = Object.keys(REGION_LAYOUT);
+  let traces = "";
+  for (let i = 0; i < ids.length; i++) {
+    const A = REGION_LAYOUT[ids[i]], B = REGION_LAYOUT[ids[(i + 1) % ids.length]];
+    const [ax, ay] = toXY(A.x, A.z), [bx, by] = toXY(B.x, B.z);
+    traces += `<path class="die-trace" d="M ${ax} ${ay} L ${bx} ${ay} L ${bx} ${by}"/>`;
+  }
+  const hub = REGION_LAYOUT.trustgate;
+  const [hx, hy] = toXY(hub.x, hub.z);
+  for (const id of ids) {
+    if (id === "trustgate") continue;
+    const L = REGION_LAYOUT[id];
+    const [x, y] = toXY(L.x, L.z);
+    traces += `<path class="die-trace gold" d="M ${hx} ${hy} L ${x} ${hy} L ${x} ${y}"/>`;
+  }
+  out += traces;
+
+  // functional regions = projects
+  for (const p of PROJECTS) {
+    const L = REGION_LAYOUT[p.id];
+    if (!L) continue;
+    const [x, y] = toXY(L.x, L.z);
+    const w = L.w * SCALE, h = L.d * SCALE;
+    const rx = x - w / 2, ry = y - h / 2;
+    const domain = p.domain.split("\u00b7")[0].trim();
+
+    // Short die label, sized to fit its region box.
+    let label = p.dieLabel || p.name;
+    const maxChars = Math.max(5, Math.floor(w / 2.9));
+    if (label.length > maxChars) label = label.slice(0, Math.max(4, maxChars - 1)).trim() + "\u2026";
+    const nameSize = Math.min(6.8, Math.max(4.0, (w / (label.length * 0.60))));
+    let dom = domain.toUpperCase();
+    const domMax = Math.max(5, Math.floor(w / 2.2));
+    if (dom.length > domMax) dom = dom.slice(0, Math.max(4, domMax - 1)).trim() + "\u2026";
+    const domSize = Math.min(4.4, Math.max(3.0, (w / (dom.length * 0.68))));
+
+    out += `
+      <g class="die-region">
+        <rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5"
+              fill="${p.color}1f" stroke="${p.color}" stroke-width="0.9"/>
+        <rect x="${(rx + 1.6).toFixed(1)}" y="${(ry + 1.6).toFixed(1)}" width="${(w - 3.2).toFixed(1)}" height="${(h - 3.2).toFixed(1)}" rx="1.6"
+              fill="none" stroke="${p.color}" stroke-width="0.3" opacity="0.45"/>
+        <circle cx="${(rx + 2.6).toFixed(1)}" cy="${(ry + 2.6).toFixed(1)}" r="0.8" fill="${p.color}"/>
+        <text class="die-name" style="font-size:${nameSize.toFixed(2)}px" x="${x.toFixed(1)}" y="${(y - 0.4).toFixed(1)}" text-anchor="middle">${label}</text>
+        <text class="die-domain" style="font-size:${domSize.toFixed(2)}px" x="${x.toFixed(1)}" y="${(y + 5.0).toFixed(1)}" text-anchor="middle">${dom}</text>
+      </g>`;
+  }
+
+  out += `<text class="die-caption" x="100" y="187" text-anchor="middle">Die 01 · 8 regions</text>`;
+  svg.innerHTML = out;
+}
+
 function buildFallbackMap() {
   const svg = $("#fallbackSvg");
   const toMap = (x, z) => [60 + x * 10, 60 + z * 10]; // die 12x12 -> 120x120 box
@@ -512,6 +662,7 @@ function wirePalette() {
 // Static content population
 // ------------------------------------------------------------
 function populateStatic() {
+  buildHeroDie();
   // hero
   $("#heroEyebrow").textContent = SITE.hero.eyebrow;
   $("#heroHeadline").textContent = SITE.hero.headline;
