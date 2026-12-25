@@ -4,8 +4,10 @@ An immersive, single-page portfolio built around a real-time 3D semiconductor di
 The die is the engineering universe: each functional region is a project, and the
 traces between regions are the concepts those projects share.
 
-Built with plain HTML/CSS/JS. Three.js is vendored locally (`vendor/`) — there is no
-build step and no runtime CDN dependency.
+Built with plain HTML/CSS/JS. The site ships as one prebuilt classic script
+(`js/bundle.js`, built from `js/main.js` + `js/chip.js` + `js/data.js` with esbuild,
+Three.js r170 included) — so there is no runtime CDN dependency, no module/import-map
+requirement, and no build step to deploy. Editing the sources? Run `npm install && npm run build`.
 
 ## The experience
 
@@ -40,10 +42,11 @@ portfolio/
 ├── index.html
 ├── css/style.css
 ├── js/
-│   ├── data.js        # all content: projects, concepts, timeline, PRs, education
+│   ├── data.js        # all content: projects, concepts, timeline, PRs, education (ES module)
 │   ├── chip.js        # Three.js scene: die, regions, traces, camera, raycasting
-│   └── main.js        # app controller: boot, overlay, panels, palette, fallback
-├── vendor/            # three.module.js + postprocessing addons (r170)
+│   ├── main.js        # app controller: boot, overlay, panels, palette, fallback
+│   └── bundle.js      # prebuilt IIFE bundle of the three files above + Three.js (deployed)
+├── package.json       # dev-only: esbuild + three for rebuilding bundle.js
 ├── assets/
 │   ├── images/hero-portrait.png
 │   └── resume-miloni-thakkar.pdf
@@ -53,7 +56,7 @@ portfolio/
 ## Editing content
 
 All copy lives in `js/data.js` (`PROJECTS`, `CONCEPTS`, `TIMELINE`, `OPEN_SOURCE`,
-`EDUCATION`, `SITE`). The die regions are laid out in `REGION_LAYOUT` at the top of
+`EDUCATION`, `SITE`). After editing it, run `npm run build` to regenerate `js/bundle.js`. The die regions are laid out in `REGION_LAYOUT` at the top of
 `js/chip.js`; the 2D fallback map derives from the same coordinates.
 
 Project entries carry a `verdict` field — `verified` (traced to repository code,
@@ -68,7 +71,14 @@ python3 -m http.server 8080
 # http://localhost:8080
 ```
 
-Any static file server works; no build step is required.
+Any static file server works; no build step is required (`js/bundle.js` is committed).
+
+If you edit `js/data.js`, `js/chip.js` or `js/main.js`, rebuild the bundle:
+
+```bash
+npm install        # esbuild + three (dev only)
+npm run build      # writes js/bundle.js
+```
 
 ## Regenerating the resume
 

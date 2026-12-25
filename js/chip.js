@@ -22,7 +22,7 @@ export const REGION_LAYOUT = {
   hybriddb: { x: 3.9, z: 0.5, w: 2.5, d: 2.5 },
   hedgelist: { x: -3.4, z: 3.9, w: 2.6, d: 2.3 },
   orderbook: { x: 3.4, z: 3.9, w: 2.6, d: 2.3 },
-  oss: { x: 0, z: 3.2, w: 2.7, d: 2.6 }
+  oss: { x: 0, z: 3.2, w: 3.5, d: 2.6 }
 };
 
 const CAMERA_PRESETS = {
@@ -164,6 +164,60 @@ export class Observatory {
     this._buildComposer();
     this._bindPointer();
     this.resize();
+    this._bindContextLoss();
+  }
+
+  _bindContextLoss() {
+    // The GPU context can be dropped by the OS, a driver reset, or a browser
+    // reclaiming memory. Recover if we can; otherwise tell the app to fall back.
+    this.canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      this.contextLost = true;
+    }, false);
+    this.canvas.addEventListener("webglcontextrestored", () => {
+      this.contextLost = false;
+      this.frameErrors = 0;
+      this.resize();
+    }, false);
+  }
+
+  /** True when the renderer is usable for on-screen rendering. */
+  get healthy() {
+    return !this.contextLost && (this.frameErrors || 0) <= 5;
+  }
+
+  /**
+   * Renders one frame and reads back a small patch of the framebuffer.
+   * Returns true only if something non-transparent was actually drawn.
+   * This catches drivers that accept a WebGL context but composite nothing.
+   */
+  hasDrawnPixels() {
+    if (this.contextLost) return false;
+    const gl = this.renderer.getContext();
+    if (!gl || gl.isContextLost || gl.isContextLost()) return false;
+
+    // Force a fresh frame so the drawing buffer is valid.
+    this.visible = true;
+    this._frame();
+
+    const w = this.renderer.domElement.width;
+    const h = this.renderer.domElement.height;
+    if (!w || !h) return false;
+
+    // Sample a 5x5 grid across the centre band where the die sits.
+    const px = new Uint8Array(4);
+    const cols = 5, rows = 5;
+    let lit = 0;
+    for (let iy = 0; iy < rows; iy++) {
+      for (let ix = 0; ix < cols; ix++) {
+        const x = Math.floor(w * (0.3 + 0.4 * (ix / (cols - 1))));
+        const y = Math.floor(h * (0.3 + 0.4 * (iy / (rows - 1))));
+        gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        if (px[3] > 4 && (px[0] + px[1] + px[2]) > 6) lit++;
+      }
+    }
+    // At least a couple of samples must contain actual colour.
+    return lit >= 2;
   }
 
   // ---------------- scene construction ----------------
@@ -406,12 +460,41 @@ export class Observatory {
   }
 
   _buildComposer() {
-    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
-    this.composer = new EffectComposer(this.renderer, rt);
-    this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.45, 0.62);
-    this.composer.addPass(this.bloom);
-    this.composer.addPass(new OutputPass());
+    // Post-processing is an enhancement, never a requirement. Bloom needs a
+    // floating-point render target (EXT_color_buffer_float); MSAA in a render
+    // target is unreliable too. On integrated GPUs, software renderers, mobile
+    // Safari and sandboxed iframes these are often missing — and rendering into
+    // an incomplete framebuffer draws *nothing at all*. So we feature-detect and
+    // fall back to direct rendering instead of a silently blank canvas.
+    this.useComposer = false;
+    this.composer = null;
+    this.bloom = null;
+
+    if (!this.renderer.capabilities.isWebGL2) return;
+    if (!this.renderer.extensions.has("EXT_color_buffer_float")) return;
+
+    try {
+      const rt = new THREE.WebGLRenderTarget(1, 1, {
+        type: THREE.HalfFloatType,
+        samples: 0,
+        format: THREE.RGBAFormat,
+        depthBuffer: true,
+        stencilBuffer: false
+      });
+      const composer = new EffectComposer(this.renderer, rt);
+      composer.addPass(new RenderPass(this.scene, this.camera));
+      const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.45, 0.62);
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+      this.composer = composer;
+      this.bloom = bloom;
+      this.useComposer = true;
+    } catch (err) {
+      console.warn("Bloom disabled, rendering directly.", err);
+      this.composer = null;
+      this.bloom = null;
+      this.useComposer = false;
+    }
   }
 
   // ---------------- pointer interaction ----------------
@@ -574,7 +657,7 @@ export class Observatory {
   resize() {
     const w = window.innerWidth, h = window.innerHeight;
     this.renderer.setSize(w, h, false);
-    this.composer.setSize(w, h);
+    if (this.composer) this.composer.setSize(w, h);
     const aspect = w / h;
     // widen the view on portrait screens so the whole die fits
     this.camera.fov = aspect < 0.75 ? 62 : aspect < 1.1 ? 50 : 42;
@@ -607,6 +690,20 @@ export class Observatory {
     if (!this.running) return;
     requestAnimationFrame(() => this._loop());
     if (!this.visible) return;
+    try {
+      this._frame();
+    } catch (err) {
+      // One bad frame must not kill the whole scene permanently.
+      this.frameErrors = (this.frameErrors || 0) + 1;
+      if (this.frameErrors === 1) console.warn("Frame error:", err);
+      if (this.frameErrors > 5) {
+        this.running = false;
+        if (this.opts.onFail) this.opts.onFail(err);
+      }
+    }
+  }
+
+  _frame() {
     const dt = Math.min(0.05, this.clock ? (performance.now() - this.clock) / 1000 : 0.016);
     this.clock = performance.now();
     this.time += dt;
@@ -653,7 +750,20 @@ export class Observatory {
     // labels
     this._updateLabels();
 
-    this.composer.render();
+    // Render. If post-processing ever throws (driver/context specific),
+    // drop to direct rendering rather than leaving a frozen blank canvas.
+    if (this.useComposer && this.composer) {
+      try {
+        this.composer.render();
+      } catch (err) {
+        console.warn("Composer render failed, switching to direct rendering.", err);
+        this.useComposer = false;
+        this.composer = null;
+        this.renderer.render(this.scene, this.camera);
+      }
+    } else {
+      this.renderer.render(this.scene, this.camera);
+    }
   }
 
   _updateLabels() {

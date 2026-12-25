@@ -532,6 +532,18 @@ body.locked main { pointer-events: none; }
 .boot-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--lav)); transition: width 1.8s var(--ease); }
 .boot-skip { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.2em; color: var(--faint); text-transform: uppercase; }
 
+#boot-error {
+  position: fixed; left: 16px; bottom: 16px; z-index: 120;
+  max-width: min(420px, calc(100vw - 32px));
+  background: rgba(12, 8, 10, 0.95);
+  border: 1px solid rgba(224, 122, 122, 0.5);
+  border-radius: 10px; padding: 12px 14px;
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.04em; line-height: 1.5;
+  color: #f0b8b8;
+  backdrop-filter: blur(8px);
+}
+#boot-error[hidden] { display: none; }
+
 /* ---------------- command palette ---------------- */
 #palette {
   position: fixed; inset: 0; z-index: 90;
@@ -597,3 +609,52 @@ body.locked main { pointer-events: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ---------- render-mode badge (shown only when 3D is unavailable) ---------- */
+.render-badge {
+  position: absolute; left: var(--pad); bottom: 26px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  max-width: min(520px, calc(100vw - 2 * var(--pad)));
+  margin: 0; padding: 9px 13px;
+  font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.05em;
+  line-height: 1.5; color: var(--muted);
+  background: rgba(10, 14, 21, 0.82);
+  border: 1px solid var(--line); border-radius: 8px;
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+.render-badge[hidden] { display: none; }
+.render-badge button {
+  font: inherit; color: var(--teal); background: none; border: 0;
+  border-bottom: 1px solid currentColor; cursor: pointer; padding: 0;
+}
+.render-badge button:hover { color: var(--text); }
+body.no-webgl .scroll-hint { display: none; }
+
+/* ---------- static schematic die in the hero ----------
+   Shown by default; hidden only once the WebGL scene genuinely renders. */
+.hero-die {
+  position: absolute; right: 4vw; top: 50%; transform: translateY(-50%);
+  width: min(46vw, 560px); aspect-ratio: 1;
+  z-index: 0; pointer-events: none;
+  display: grid; place-items: center;
+  opacity: 0.92;
+  transition: opacity 0.6s ease;
+}
+.hero-die svg { width: 100%; height: 100%; overflow: visible; }
+.hero-die .die-substrate { fill: #080b12; stroke: rgba(200, 162, 74, 0.5); stroke-width: 1; }
+.hero-die .die-grid { stroke: rgba(47, 214, 192, 0.09); stroke-width: 0.5; }
+.hero-die .die-trace {
+  fill: none; stroke: rgba(47, 214, 192, 0.45); stroke-width: 1;
+  stroke-dasharray: 3 3; animation: dieflow 3.6s linear infinite;
+}
+.hero-die .die-trace.gold { stroke: rgba(200, 162, 74, 0.5); }
+.hero-die .die-region rect { transition: none; }
+.hero-die .die-name { fill: #e6ecf5; font-size: 6.4px; font-family: var(--mono); letter-spacing: 0.02em; }
+.hero-die .die-domain { fill: #7f8ea3; font-size: 4.4px; font-family: var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.hero-die .die-caption { fill: #64748b; font-size: 4.6px; font-family: var(--mono); letter-spacing: 0.22em; text-transform: uppercase; }
+@keyframes dieflow { to { stroke-dashoffset: -12; } }
+
+/* Once real 3D is confirmed drawing, the schematic steps aside. */
+html[data-render-mode="3d"] .hero-die { opacity: 0; visibility: hidden; }
+body.no-webgl .hero-die { opacity: 1; visibility: visible; }

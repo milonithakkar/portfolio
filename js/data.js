@@ -5,7 +5,7 @@
 // brief and verified against the public repositories.
 // ============================================================
 
-const SITE = {
+export const SITE = {
   name: "Miloni Thakkar",
   title: "Miloni Thakkar — The Systems Observatory",
   role: "Computer Science Undergraduate",
@@ -61,10 +61,11 @@ const SITE = {
 // traced to repository code/tests/docs; "reported" means taken
 // from project records that could not be independently rerun here.
 // ------------------------------------------------------------
-const PROJECTS = [
+export const PROJECTS = [
   {
     id: "trustgate",
     name: "TrustGate",
+    dieLabel: "TrustGate",
     title: "TrustGate: Multimodal Security Monitoring for Cyber-Physical Systems",
     domain: "Edge AI · Cyber-Physical Security · Applied ML",
     color: "#2fd6a3",
@@ -122,6 +123,7 @@ const PROJECTS = [
   {
     id: "quic",
     name: "QUIC Initial Analysis",
+    dieLabel: "QUIC",
     title: "Inside QUIC: Initial Packet Analysis and ClientHello Reconstruction",
     domain: "Networking · Protocol Engineering · C++20",
     color: "#35c4d6",
@@ -184,6 +186,7 @@ const PROJECTS = [
   {
     id: "veritas",
     name: "Veritas",
+    dieLabel: "Veritas",
     title: "Veritas: An Evaluation and Governance Layer for LLM Applications",
     domain: "AI Infrastructure · LLM Evaluation · Retrieval",
     color: "#8b7cf0",
@@ -237,6 +240,7 @@ const PROJECTS = [
   {
     id: "hnsw",
     name: "HNSW Research",
+    dieLabel: "HNSW",
     title: "Exploring Graph-Based Approximate Nearest-Neighbour Search",
     domain: "Algorithms · Information Retrieval · Performance Engineering",
     color: "#e0b34a",
@@ -284,6 +288,7 @@ const PROJECTS = [
   {
     id: "hybriddb",
     name: "Hybrid Database",
+    dieLabel: "Hybrid DB",
     title: "Hybrid Database: Metadata-Driven Query Routing Across SQLite and MongoDB",
     domain: "Databases · Storage Systems · Backend Engineering",
     color: "#5d8de8",
@@ -332,6 +337,7 @@ const PROJECTS = [
   {
     id: "hedgelist",
     name: "Waiting-Hedgelist",
+    dieLabel: "Hedgelist",
     title: "Waiting-Hedgelist: Simulation and Strategic Modelling of Waitlist Dynamics",
     domain: "Quantitative Modelling · Simulation · Decision Systems",
     color: "#e07fa0",
@@ -383,6 +389,7 @@ const PROJECTS = [
   {
     id: "orderbook",
     name: "Order Book",
+    dieLabel: "Order Book",
     title: "Building a Limit Order Book in C++",
     domain: "C++17 · Data Structures · Performance-Oriented Systems",
     color: "#e08a4a",
@@ -427,6 +434,7 @@ const PROJECTS = [
   {
     id: "oss",
     name: "Open Source",
+    dieLabel: "Open Source",
     title: "Contributing to the Tools Developers Rely On",
     domain: "Open Source · Software Quality · Engineering Collaboration",
     color: "#9aa7bd",
@@ -476,7 +484,7 @@ const PROJECTS = [
 // individually. These are conceptual relationships, not shared
 // code or infrastructure.
 // ------------------------------------------------------------
-const CONCEPTS = [
+export const CONCEPTS = [
   {
     id: "networking",
     name: "Networking",
@@ -561,7 +569,7 @@ const CONCEPTS = [
 // Timeline — verified dates only (repository history, academic
 // records). Month/year precision where exact dates don't matter.
 // ------------------------------------------------------------
-const TIMELINE = [
+export const TIMELINE = [
   { date: "2024", title: "Begin CSE at IIT Gandhinagar", text: "Start of the Computer Science and Engineering programme." },
   { date: "Jan – Apr 2025", title: "Adaptive smart headlight", text: "Raspberry Pi prototype: LDR ambient sensing with PWM sinusoidal LED modulation — a first embedded-systems project." },
   { date: "Dec 2025", title: "FPGA image-processing pipeline", text: "Verilog pipeline for 128×128 grayscale enhancement, validated on Basys3 and Nexys 4 DDR against software references." },
@@ -579,7 +587,7 @@ const TIMELINE = [
 // ------------------------------------------------------------
 // Open source — verified merged PRs (checked against GitHub).
 // ------------------------------------------------------------
-const OPEN_SOURCE = [
+export const OPEN_SOURCE = [
   { repo: "ossf/cve-bin-tool", title: "fix(output_engine): handle case-insensitive extensions", text: "Extension matching no longer depends on filename case.", href: "https://github.com/ossf/cve-bin-tool/pull/6112" },
   { repo: "ossf/cve-bin-tool", title: "fix(parser): include package version in package-lock.json PURLs", text: "Package-lock PURLs keep their version instead of being emitted bare.", href: "https://github.com/ossf/cve-bin-tool/pull/6109" },
   { repo: "ossf/cve-bin-tool", title: "fix(parser): preserve purl in mismatch and handle empty vendorlist", text: "PURL survives mismatch paths; empty vendor lists no longer break parsing.", href: "https://github.com/ossf/cve-bin-tool/pull/6107" },
@@ -591,7 +599,7 @@ const OPEN_SOURCE = [
 // ------------------------------------------------------------
 // Education & achievements — verified items only.
 // ------------------------------------------------------------
-const EDUCATION = {
+export const EDUCATION = {
   degree: "B.Tech, Computer Science and Engineering",
   org: "Indian Institute of Technology Gandhinagar",
   grad: "Expected graduation 2028",
@@ -604,7 +612,7 @@ const EDUCATION = {
   ]
 };
 
-const NAV = [
+export const NAV = [
   { id: "observatory", label: "Observatory" },
   { id: "projects", label: "Projects" },
   { id: "about", label: "About" },

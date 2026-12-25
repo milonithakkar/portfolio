@@ -14,9 +14,6 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2305070b'/%3E%3Crect x='24' y='24' width='52' height='52' rx='9' fill='none' stroke='%232fd6c0' stroke-width='5'/%3E%3Crect x='41' y='41' width='18' height='18' rx='4' fill='%239080e0'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="css/style.css" />
-  <script type="importmap">
-    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
-  </script>
 </head>
 <body id="top">
 
@@ -26,6 +23,34 @@
     <div class="boot-bar"><i></i></div>
     <p class="boot-skip">Initialising die · click to skip</p>
   </div>
+
+  <!-- Startup watchdog: guarantees the page is never a blank screen,
+       even if a script is blocked or fails. -->
+  <div id="boot-error" hidden></div>
+  <script>
+  (function () {
+    function showError(msg) {
+      var boot = document.getElementById("boot");
+      if (boot) boot.classList.add("done");
+      var n = document.getElementById("boot-error");
+      if (n && msg) { n.textContent = msg; n.hidden = false; }
+    }
+    window.__observatoryReady = false;
+    window.addEventListener("error", function (e) {
+      if (e && e.target && e.target.tagName === "SCRIPT") {
+        showError("Could not load a script (" + (e.target.src || "inline") + "). Check your connection or ad-blocker and reload.");
+      } else if (e && e.message) {
+        var where = e.filename ? "  (" + String(e.filename).split("/").pop() + ":" + e.lineno + ")" : "";
+        showError("Error: " + e.message + where);
+      }
+    }, true);
+    setTimeout(function () {
+      if (!window.__observatoryReady) {
+        showError("The observatory did not start. Your browser may have blocked its scripts, or WebGL is unavailable — the page itself should still be usable below.");
+      }
+    }, 6000);
+  })();
+  </script>
 
   <!-- ============ 3D SCENE ============ -->
   <canvas id="scene" aria-hidden="true"></canvas>
@@ -55,15 +80,87 @@
   <main>
     <!-- ============ HERO ============ -->
     <section class="hero" id="hero">
-      <div class="hero-inner">
-        <p class="eyebrow" id="heroEyebrow"></p>
-        <h1 id="heroHeadline"></h1>
-        <p class="hero-supporting" id="heroSupporting"></p>
-        <p class="hero-small" id="heroSmallLine"></p>
-        <div class="hero-cta" id="heroCtas"></div>
+      <!-- Static schematic die. Visible until (and unless) WebGL actually
+           renders the 3D scene, so the hero is never an empty black screen. -->
+      <div class="hero-die" id="heroDie" aria-hidden="true">
+        <svg id="heroDieSvg" viewBox="0 0 200 200" role="presentation"><rect class="die-substrate" x="22" y="22" width="156" height="156" rx="6"></rect><rect class="die-substrate" x="30" y="30" width="140" height="140" rx="4"></rect><line class="die-grid" x1="47.5" y1="30" x2="47.5" y2="170"></line><line class="die-grid" x1="30" y1="47.5" x2="170" y2="47.5"></line><line class="die-grid" x1="65" y1="30" x2="65" y2="170"></line><line class="die-grid" x1="30" y1="65" x2="170" y2="65"></line><line class="die-grid" x1="82.5" y1="30" x2="82.5" y2="170"></line><line class="die-grid" x1="30" y1="82.5" x2="170" y2="82.5"></line><line class="die-grid" x1="100" y1="30" x2="100" y2="170"></line><line class="die-grid" x1="30" y1="100" x2="170" y2="100"></line><line class="die-grid" x1="117.5" y1="30" x2="117.5" y2="170"></line><line class="die-grid" x1="30" y1="117.5" x2="170" y2="117.5"></line><line class="die-grid" x1="135" y1="30" x2="135" y2="170"></line><line class="die-grid" x1="30" y1="135" x2="170" y2="135"></line><line class="die-grid" x1="152.5" y1="30" x2="152.5" y2="170"></line><line class="die-grid" x1="30" y1="152.5" x2="170" y2="152.5"></line><rect x="32.6" y="23.2" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="32.6" y="172.4" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="23.2" y="32.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="172.4" y="32.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="44.6" y="23.2" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="44.6" y="172.4" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="23.2" y="44.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="172.4" y="44.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="56.6" y="23.2" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="56.6" y="172.4" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="23.2" y="56.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="172.4" y="56.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="68.6" y="23.2" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="68.6" y="172.4" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="23.2" y="68.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="172.4" y="68.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="80.6" y="23.2" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="80.6" y="172.4" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="23.2" y="80.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="172.4" y="80.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="92.6" y="23.2" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="92.6" y="172.4" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="23.2" y="92.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="172.4" y="92.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="104.6" y="23.2" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="104.6" y="172.4" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="23.2" y="104.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="172.4" y="104.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="116.6" y="23.2" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="116.6" y="172.4" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="23.2" y="116.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="172.4" y="116.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="128.6" y="23.2" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="128.6" y="172.4" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="23.2" y="128.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="172.4" y="128.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="140.6" y="23.2" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="140.6" y="172.4" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="23.2" y="140.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="172.4" y="140.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="152.6" y="23.2" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="152.6" y="172.4" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="23.2" y="152.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="172.4" y="152.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="164.6" y="23.2" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="164.6" y="172.4" width="2.8" height="4.4" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="23.2" y="164.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><rect x="172.4" y="164.6" width="4.4" height="2.8" rx="0.8" fill="#c8a24a" opacity="0.55"></rect><path class="die-trace" d="M 100 83.76 L 55.92 83.76 L 55.92 58.24"></path><path class="die-trace" d="M 55.92 58.24 L 144.07999999999998 58.24 L 144.07999999999998 58.24"></path><path class="die-trace" d="M 144.07999999999998 58.24 L 54.760000000000005 58.24 L 54.760000000000005 105.8"></path><path class="die-trace" d="M 54.760000000000005 105.8 L 145.24 105.8 L 145.24 105.8"></path><path class="die-trace" d="M 145.24 105.8 L 60.56 105.8 L 60.56 145.24"></path><path class="die-trace" d="M 60.56 145.24 L 139.44 145.24 L 139.44 145.24"></path><path class="die-trace" d="M 139.44 145.24 L 100 145.24 L 100 137.12"></path><path class="die-trace" d="M 100 137.12 L 100 137.12 L 100 83.76"></path><path class="die-trace gold" d="M 100 83.76 L 55.92 83.76 L 55.92 58.24"></path><path class="die-trace gold" d="M 100 83.76 L 144.07999999999998 83.76 L 144.07999999999998 58.24"></path><path class="die-trace gold" d="M 100 83.76 L 54.760000000000005 83.76 L 54.760000000000005 105.8"></path><path class="die-trace gold" d="M 100 83.76 L 145.24 83.76 L 145.24 105.8"></path><path class="die-trace gold" d="M 100 83.76 L 60.56 83.76 L 60.56 145.24"></path><path class="die-trace gold" d="M 100 83.76 L 139.44 83.76 L 139.44 145.24"></path><path class="die-trace gold" d="M 100 83.76 L 100 83.76 L 100 137.12"></path>
+      <g class="die-region">
+        <rect x="78.5" y="64.6" width="42.9" height="38.3" rx="2.5" fill="#2fd6a31f" stroke="#2fd6a3" stroke-width="0.9"></rect>
+        <rect x="80.1" y="66.2" width="39.7" height="35.1" rx="1.6" fill="none" stroke="#2fd6a3" stroke-width="0.3" opacity="0.45"></rect>
+        <circle cx="81.1" cy="67.2" r="0.8" fill="#2fd6a3"></circle>
+        <text class="die-name" style="font-size:6.80px" x="100.0" y="83.4" text-anchor="middle">TrustGate</text>
+        <text class="die-domain" style="font-size:4.40px" x="100.0" y="88.8" text-anchor="middle">EDGE AI</text>
+      </g>
+      <g class="die-region">
+        <rect x="40.3" y="43.7" width="31.3" height="29.0" rx="2.5" fill="#35c4d61f" stroke="#35c4d6" stroke-width="0.9"></rect>
+        <rect x="41.9" y="45.3" width="28.1" height="25.8" rx="1.6" fill="none" stroke="#35c4d6" stroke-width="0.3" opacity="0.45"></rect>
+        <circle cx="42.9" cy="46.3" r="0.8" fill="#35c4d6"></circle>
+        <text class="die-name" style="font-size:6.80px" x="55.9" y="57.8" text-anchor="middle">QUIC</text>
+        <text class="die-domain" style="font-size:4.40px" x="55.9" y="63.2" text-anchor="middle">NETWORKING</text>
+      </g>
+      <g class="die-region">
+        <rect x="128.4" y="43.7" width="31.3" height="29.0" rx="2.5" fill="#8b7cf01f" stroke="#8b7cf0" stroke-width="0.9"></rect>
+        <rect x="130.0" y="45.3" width="28.1" height="25.8" rx="1.6" fill="none" stroke="#8b7cf0" stroke-width="0.3" opacity="0.45"></rect>
+        <circle cx="131.0" cy="46.3" r="0.8" fill="#8b7cf0"></circle>
+        <text class="die-name" style="font-size:6.80px" x="144.1" y="57.8" text-anchor="middle">Veritas</text>
+        <text class="die-domain" style="font-size:3.29px" x="144.1" y="63.2" text-anchor="middle">AI INFRASTRUC…</text>
+      </g>
+      <g class="die-region">
+        <rect x="40.3" y="91.3" width="29.0" height="29.0" rx="2.5" fill="#e0b34a1f" stroke="#e0b34a" stroke-width="0.9"></rect>
+        <rect x="41.9" y="92.9" width="25.8" height="25.8" rx="1.6" fill="none" stroke="#e0b34a" stroke-width="0.3" opacity="0.45"></rect>
+        <circle cx="42.9" cy="93.9" r="0.8" fill="#e0b34a"></circle>
+        <text class="die-name" style="font-size:6.80px" x="54.8" y="105.4" text-anchor="middle">HNSW</text>
+        <text class="die-domain" style="font-size:4.26px" x="54.8" y="110.8" text-anchor="middle">ALGORITHMS</text>
+      </g>
+      <g class="die-region">
+        <rect x="130.7" y="91.3" width="29.0" height="29.0" rx="2.5" fill="#5d8de81f" stroke="#5d8de8" stroke-width="0.9"></rect>
+        <rect x="132.3" y="92.9" width="25.8" height="25.8" rx="1.6" fill="none" stroke="#5d8de8" stroke-width="0.3" opacity="0.45"></rect>
+        <circle cx="133.3" cy="93.9" r="0.8" fill="#5d8de8"></circle>
+        <text class="die-name" style="font-size:5.37px" x="145.2" y="105.4" text-anchor="middle">Hybrid DB</text>
+        <text class="die-domain" style="font-size:4.40px" x="145.2" y="110.8" text-anchor="middle">DATABASES</text>
+      </g>
+      <g class="die-region">
+        <rect x="45.5" y="131.9" width="30.2" height="26.7" rx="2.5" fill="#e07fa01f" stroke="#e07fa0" stroke-width="0.9"></rect>
+        <rect x="47.1" y="133.5" width="27.0" height="23.5" rx="1.6" fill="none" stroke="#e07fa0" stroke-width="0.3" opacity="0.45"></rect>
+        <circle cx="48.1" cy="134.5" r="0.8" fill="#e07fa0"></circle>
+        <text class="die-name" style="font-size:5.59px" x="60.6" y="144.8" text-anchor="middle">Hedgelist</text>
+        <text class="die-domain" style="font-size:3.41px" x="60.6" y="150.2" text-anchor="middle">QUANTITATIVE…</text>
+      </g>
+      <g class="die-region">
+        <rect x="124.4" y="131.9" width="30.2" height="26.7" rx="2.5" fill="#e08a4a1f" stroke="#e08a4a" stroke-width="0.9"></rect>
+        <rect x="126.0" y="133.5" width="27.0" height="23.5" rx="1.6" fill="none" stroke="#e08a4a" stroke-width="0.3" opacity="0.45"></rect>
+        <circle cx="127.0" cy="134.5" r="0.8" fill="#e08a4a"></circle>
+        <text class="die-name" style="font-size:5.03px" x="139.4" y="144.8" text-anchor="middle">Order Book</text>
+        <text class="die-domain" style="font-size:4.40px" x="139.4" y="150.2" text-anchor="middle">C++17</text>
+      </g>
+      <g class="die-region">
+        <rect x="79.7" y="122.0" width="40.6" height="30.2" rx="2.5" fill="#9aa7bd1f" stroke="#9aa7bd" stroke-width="0.9"></rect>
+        <rect x="81.3" y="123.6" width="37.4" height="27.0" rx="1.6" fill="none" stroke="#9aa7bd" stroke-width="0.3" opacity="0.45"></rect>
+        <circle cx="82.3" cy="124.6" r="0.8" fill="#9aa7bd"></circle>
+        <text class="die-name" style="font-size:6.15px" x="100.0" y="136.7" text-anchor="middle">Open Source</text>
+        <text class="die-domain" style="font-size:4.40px" x="100.0" y="142.1" text-anchor="middle">OPEN SOURCE</text>
+      </g><text class="die-caption" x="100" y="187" text-anchor="middle">Die 01 · 8 regions</text></svg>
       </div>
-      <div class="hero-stats" id="heroStats"></div>
+      <div class="hero-inner">
+        <p class="eyebrow" id="heroEyebrow">Computer Science Undergraduate · IIT Gandhinagar</p>
+        <h1 id="heroHeadline">I build systems that make information move, work and make sense.</h1>
+        <p class="hero-supporting" id="heroSupporting">I'm Miloni Thakkar, a Computer Science undergraduate at IIT Gandhinagar. I explore systems engineering, networking, AI infrastructure and intelligent data systems — from understanding protocol internals to building retrieval pipelines and edge AI systems.</p>
+        <p class="hero-small" id="heroSmallLine">Exploring the layers beneath the interface.</p>
+        <div class="hero-cta" id="heroCtas">
+          <button class="btn btn-primary" id="heroObsBtn">Explore the Observatory →</button>
+          <a class="btn btn-outline" href="assets/resume-miloni-thakkar.pdf">View Resume ↗</a>
+          <a class="btn btn-ghost" href="https://github.com/milonithakkar" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn btn-text" href="#contact">Contact →</a>
+        </div>
+      </div>
+      <div class="hero-stats" id="heroStats">
+        <div class="h-stat"><span class="h-stat-num">2028</span><span class="h-stat-label">Expected graduation</span></div>
+        <div class="h-stat"><span class="h-stat-num">8.65</span><span class="h-stat-label">CPI / 10 · Semester I 2025–26</span></div>
+        <div class="h-stat"><span class="h-stat-num">6</span><span class="h-stat-label">Merged open-source PRs</span></div>
+        <div class="h-stat"><span class="h-stat-num">8</span><span class="h-stat-label">Systems on the die</span></div>
+      </div>
       <div class="scroll-hint" aria-hidden="true">Scroll</div>
+      <p class="render-badge" id="renderBadge" hidden></p>
       <noscript>
         <div class="noscript-note">
           <p><strong>Miloni Thakkar</strong> — Computer Science undergraduate at IIT Gandhinagar.
@@ -94,9 +191,19 @@
         </div>
         <div class="about-body reveal">
           <p class="section-kicker">About</p>
-          <h2 id="aboutHeading"></h2>
-          <div id="aboutBody"></div>
-          <ul class="interest-list" id="interestList"></ul>
+          <h2 id="aboutHeading">Curiosity lives beneath the interface.</h2>
+          <div id="aboutBody">
+            <p>I'm a Computer Science undergraduate at IIT Gandhinagar, interested in the systems that power modern software.</p>
+            <p>My projects have taken me from packet-level networking and database coordination to retrieval systems, LLM evaluation and edge AI.</p>
+            <p>What connects these areas is an interest in how information is represented, processed, transferred and validated.</p>
+            <p>I enjoy understanding the decisions beneath an implementation: the data structures, state transitions, failure modes, performance trade-offs and assumptions that determine whether a system actually works.</p>
+            <p>I'm still exploring where I can go deepest, and I want to keep building systems that challenge how I think.</p>
+          </div>
+          <ul class="interest-list" id="interestList">
+            <li>Systems and infrastructure</li><li>Networking</li><li>AI infrastructure</li>
+            <li>Retrieval and search</li><li>Databases</li><li>Security and reliability</li>
+            <li>Quantitative modelling</li>
+          </ul>
         </div>
       </div>
 
@@ -127,12 +234,17 @@
       </div>
       <div class="edu-grid">
         <div class="edu-card reveal">
-          <p class="eyebrow" id="eduGrad" style="margin-bottom:10px"></p>
-          <h3 id="eduDegree"></h3>
-          <span class="edu-meta" id="eduOrg"></span>
-          <p id="eduNote"></p>
+          <p class="eyebrow" id="eduGrad" style="margin-bottom:10px">Expected graduation 2028</p>
+          <h3 id="eduDegree">B.Tech, Computer Science and Engineering</h3>
+          <span class="edu-meta" id="eduOrg">Indian Institute of Technology Gandhinagar</span>
+          <p id="eduNote">CPI 8.65/10 as reported for Semester I 2025–26.</p>
         </div>
-        <ul class="ach-list" id="achList"></ul>
+        <ul class="ach-list" id="achList">
+          <li><strong>ESDC 2026 — 2nd prize</strong><span>Intel Embedded Systems Design Challenge, for TrustGate (cyber-physical security monitoring).</span></li>
+          <li><strong>Academic Citation</strong><span>IIT Gandhinagar, for ranking in the top 15% in Computer Science, Semester I 2025–26.</span></li>
+          <li><strong>JEE Main</strong><span>99.88 percentile — AIR 2012 among ~1.5 million candidates.</span></li>
+          <li><strong>JEE Advanced</strong><span>AIR 2427 among ~180,000 qualified candidates.</span></li>
+        </ul>
       </div>
     </section>
 
@@ -141,12 +253,17 @@
       <p class="eyebrow reveal">Contact</p>
       <h2 class="reveal">Let's build something meaningful.</h2>
       <p class="contact-sub reveal">I'm always interested in connecting with people working on systems, infrastructure, AI and challenging engineering problems.</p>
-      <div class="contact-actions" id="contactActions"></div>
+      <div class="contact-actions" id="contactActions">
+        <a class="btn btn-primary" href="mailto:milonithakkar03@gmail.com">Email ↗</a>
+        <a class="btn btn-outline" href="https://github.com/milonithakkar" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn btn-outline" href="https://linkedin.com/in/milonithakkar" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="btn btn-ghost" href="assets/resume-miloni-thakkar.pdf">Resume (PDF) ↗</a>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>© <span id="year"></span> Miloni Thakkar</p>
+    <p>© <span id="year">2026</span> Miloni Thakkar</p>
     <p>The Systems Observatory · Die 01</p>
   </footer>
 
@@ -198,7 +315,6 @@
     </div>
   </div>
 
-  <script src="js/data.js"></script>
-  <script type="module" src="js/main.js"></script>
+  <script src="js/bundle.js" defer></script>
 </body>
 </html>
