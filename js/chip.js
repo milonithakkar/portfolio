@@ -330,6 +330,14 @@ export class Observatory {
     }));
     this.chip.add(traces);
     this.traces = traces;
+
+    // ambient signal paths (used when no concept is active)
+    this.ringCurves = [];
+    for (let i = 0; i < ids.length; i++) {
+      const a = at(ids[i]), b = at(ids[(i + 1) % ids.length]);
+      const mid = new THREE.Vector3(b.x, y, a.z);
+      this.ringCurves.push(new THREE.CatmullRomCurve3([a, mid, b]));
+    }
   }
 
   // bright per-concept connection lines (hidden until a concept is active)
@@ -508,7 +516,12 @@ export class Observatory {
     for (const [rid, el] of Object.entries(this.labelEls)) {
       el.classList.toggle("selected", rid === id);
     }
-    this._showConcept(null);
+    // entering a project hides concept tracing without touching region dimming
+    this.activeConcept = null;
+    for (const grp of Object.values(this.conceptGroups)) {
+      grp.visible = false;
+      grp.userData.mat.opacity = 0;
+    }
   }
 
   clearFocus() {
@@ -540,9 +553,11 @@ export class Observatory {
       reg.border.material.opacity = active ? 0.9 : 0.12;
       reg.dot.material.opacity = active ? 1 : 0.12;
     }
-    // pulses ride the active concept's paths
-    if (id && this.conceptGroups[id].userData.paths.length) {
-      const paths = this.conceptGroups[id].userData.paths;
+    // pulses ride the active concept's paths, or the ambient ring when idle
+    const paths = id
+      ? this.conceptGroups[id].userData.paths
+      : this.ringCurves;
+    if (paths && paths.length) {
       this.pulses.forEach((p, i) => {
         p.path = paths[i % paths.length];
         p.mesh.visible = true;
@@ -560,7 +575,10 @@ export class Observatory {
     const w = window.innerWidth, h = window.innerHeight;
     this.renderer.setSize(w, h, false);
     this.composer.setSize(w, h);
-    this.camera.aspect = w / h;
+    const aspect = w / h;
+    // widen the view on portrait screens so the whole die fits
+    this.camera.fov = aspect < 0.75 ? 62 : aspect < 1.1 ? 50 : 42;
+    this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
   }
 

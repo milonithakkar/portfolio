@@ -173,6 +173,12 @@ const PROJECTS = [
     ],
     lessons:
       "Protocol state is part of the format: the same bytes mean different things depending on what the connection saw before them.",
+    glossary: [
+      ["Connection IDs", "Opaque identifiers carried in every QUIC header. Initial keys derive from the destination connection ID of the client's first Initial — and keep using it even after the server switches to its own ID."],
+      ["Packet-number spaces", "Initial, Handshake and Application traffic keep independent packet-number sequences, so a packet number alone means nothing without its space."],
+      ["CRYPTO frames", "Frames that carry the TLS handshake bytes. They carry an offset, so pieces can arrive out of order and must be reassembled before the ClientHello is complete."],
+      ["ClientHello reconstruction", "Reassembling every byte from offset 0 to the declared length, then validating the structure before trusting it — the basis for any fingerprint computed downstream."]
+    ],
     links: [{ label: "github.com/milonithakkar/CS331-Phase2", href: "https://github.com/milonithakkar/CS331-Phase2" }]
   },
   {

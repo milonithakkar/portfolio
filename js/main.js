@@ -220,6 +220,9 @@ function renderProjectPanel(p) {
     <h4 class="panel-sub">Technical implementation</h4>
     <ul class="bullets">${p.implementation.map((b) => `<li>${b}</li>`).join("")}</ul>
 
+    ${p.glossary ? `<h4 class="panel-sub">Key concepts</h4>
+    <dl class="glossary">${p.glossary.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl>` : ""}
+
     <div class="panel-grid">
       <div>
         <h4 class="panel-sub">My contribution</h4>
