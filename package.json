@@ -1,0 +1,14 @@
+{
+  "name": "systems-observatory",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Miloni Thakkar — The Systems Observatory portfolio",
+  "scripts": {
+    "build": "esbuild js/main.js --bundle --minify --format=iife --target=es2020 --outfile=js/bundle.js",
+    "build:dev": "esbuild js/main.js --bundle --format=iife --target=es2020 --outfile=js/bundle.js --sourcemap"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "three": "0.170.0"
+  }
+}
