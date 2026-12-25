@@ -144,6 +144,7 @@ body[data-theme="dark"] .theme-toggle-thumb{ transform: translateX(24px); }
 
 .hero-visual{ position: relative; display:flex; justify-content:center; align-items:center; }
 .hero-img{ width: min(420px, 92%); border-radius: 20px; filter: drop-shadow(0 30px 60px rgba(0,0,0,0.5)); }
+body[data-theme="light"] .hero-img{ filter: none; }
 .hero-layers{ position:absolute; inset:0; pointer-events:none; }
 
 .hero-tagline{
