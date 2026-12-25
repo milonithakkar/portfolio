@@ -5,7 +5,8 @@
   "description": "Miloni Thakkar — The Systems Observatory portfolio",
   "scripts": {
     "build": "esbuild js/main.js --bundle --minify --format=iife --target=es2020 --outfile=js/bundle.js",
-    "build:dev": "esbuild js/main.js --bundle --format=iife --target=es2020 --outfile=js/bundle.js --sourcemap"
+    "build:dev": "esbuild js/main.js --bundle --format=iife --target=es2020 --outfile=js/bundle.js --sourcemap",
+    "check": "node --check js/main.js && node --check js/chip.js && node --check js/data.js"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",
